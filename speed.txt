@@ -1,0 +1,141 @@
+Summary:
+  Success rate: 100.00%
+  Total:        877.3543 ms
+  Slowest:      288.4978 ms
+  Fastest:      5.7653 ms
+  Average:      8.6636 ms
+  Requests/sec: 5698.9520
+
+  Total data:   146.48 KiB
+  Size/request: 30 B
+  Size/sec:     166.96 KiB
+
+Response time histogram:
+    5.765 ms [1]    |
+   34.039 ms [4920] |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+   62.312 ms [73]   |
+   90.585 ms [2]    |
+  118.858 ms [0]    |
+  147.132 ms [0]    |
+  175.405 ms [0]    |
+  203.678 ms [3]    |
+  231.951 ms [0]    |
+  260.225 ms [0]    |
+  288.498 ms [1]    |
+
+Response time distribution:
+  10.00% in 6.6179 ms
+  25.00% in 6.7813 ms
+  50.00% in 7.0177 ms
+  75.00% in 7.4655 ms
+  90.00% in 8.1934 ms
+  95.00% in 22.6791 ms
+  99.00% in 39.7705 ms
+  99.90% in 63.6738 ms
+  99.99% in 288.4978 ms
+
+
+Details (average, fastest, slowest):
+  DNS+dialup:   4.7614 ms, 1.2985 ms, 10.9235 ms
+  DNS-lookup:   0.0386 ms, 0.0050 ms, 0.3234 ms
+
+Status code distribution:
+  [200] 5000 responses
+oha.exe -n 5000 -c 50 -m POST -T "application/json" -d "[\"9erd\",\"dob\"]" "http://127.0.0.1:8080/add_candidate"
+
+
+
+
+
+
+oha.exe -n 1000 -c 50 -m POST -T "application/json" -d '\"me3za\"' "http://127.0.0.1:8080/add_vote"
+>> 
+Summary:
+  Success rate: 100.00%
+  Total:        2.0227 sec
+  Slowest:      1.8877 sec
+  Fastest:      0.0010 sec
+  Average:      0.0746 sec
+  Requests/sec: 494.3932
+
+  Total data:   38.09 KiB
+  Size/request: 39 B
+  Size/sec:     18.83 KiB
+
+Response time histogram:
+  0.001 sec [1]   |
+  0.190 sec [942] |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+  0.378 sec [0]   |
+  0.567 sec [0]   |
+  0.756 sec [18]  |
+  0.944 sec [8]   |
+  1.133 sec [2]   |
+  1.322 sec [6]   |
+  1.510 sec [8]   |
+  1.699 sec [8]   |
+  1.888 sec [7]   |
+
+Response time distribution:
+  10.00% in 0.0025 sec
+  25.00% in 0.0042 sec
+  50.00% in 0.0070 sec
+  75.00% in 0.0124 sec
+  90.00% in 0.0269 sec
+  95.00% in 0.6875 sec
+  99.00% in 1.5637 sec
+  99.90% in 1.8877 sec
+  99.99% in 1.8877 sec
+
+
+Details (average, fastest, slowest):
+  DNS+dialup:   0.0018 sec, 0.0004 sec, 0.0047 sec
+  DNS-lookup:   0.0000 sec, 0.0000 sec, 0.0001 sec
+
+Status code distribution:
+  [200] 1000 responses 59.05%imporvement
+  #################################################after optimization 
+
+
+  Summary:
+  Success rate: 100.00%
+  Total:        819.8595 ms
+  Slowest:      143.3704 ms
+  Fastest:      15.4392 ms
+  Average:      40.0126 ms
+  Requests/sec: 1219.7212
+
+  Total data:   36.13 KiB
+  Size/request: 37 B
+  Size/sec:     44.07 KiB
+
+Response time histogram:
+   15.439 ms [1]   |
+   28.232 ms [179] |■■■■■■■■■■■
+   41.025 ms [513] |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+   53.819 ms [214] |■■■■■■■■■■■■■
+   66.612 ms [36]  |■■
+   79.405 ms [6]   |
+   92.198 ms [6]   |
+  104.991 ms [13]  |
+  117.784 ms [13]  |
+  130.577 ms [13]  |
+  143.370 ms [6]   |
+
+Response time distribution:
+  10.00% in 24.9784 ms
+  25.00% in 29.6903 ms
+  50.00% in 35.6035 ms
+  75.00% in 43.1997 ms
+  90.00% in 53.0459 ms
+  95.00% in 88.0707 ms
+  99.00% in 124.9008 ms
+  99.90% in 143.3704 ms
+  99.99% in 143.3704 ms
+
+
+Details (average, fastest, slowest):
+  DNS+dialup:   3.1390 ms, 0.7548 ms, 7.7358 ms
+  DNS-lookup:   0.0152 ms, 0.0031 ms, 0.1316 ms
+
+Status code distribution:
+  [200] 1000 responses
