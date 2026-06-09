@@ -17,6 +17,8 @@ pub enum Error {
     Redis(#[from] redis::RedisError),
     #[error("redis pool error: {0}")]
     RedisPool(#[from] bb8::RunError<redis::RedisError>),
+    #[error("json error: {0}")]
+    Json(#[from] serde_json::Error),
 }
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
@@ -32,6 +34,7 @@ impl IntoResponse for Error {
             Error::RedisPool(err) => {
                 (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response()
             }
+            Error::Json(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),
         }
     }
 }

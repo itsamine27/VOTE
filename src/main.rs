@@ -17,12 +17,13 @@ type RedisPool = bb8::Pool<bb8_redis::RedisConnectionManager>;
 struct AppState {
     pg_pool: PgPool,
     redis_pool: RedisPool,
+    the_winner:String,
 }
 #[tokio::main]
 async fn main() -> Result<()> {
     dotenv().ok();
     let pg_pool: PgPool = PgPoolOptions::new()
-        .max_connections(100)
+        .max_connections(90)
         .connect(&env::var("DATABASE_URL")?)
         .await?;
     let manager = bb8_redis::RedisConnectionManager::new("redis://localhost:6379")?;
@@ -31,6 +32,7 @@ async fn main() -> Result<()> {
     let state = AppState {
         pg_pool,
         redis_pool,
+        the_winner: format!("the_winners_of_the_vote"),
     };
     let router: Router = Router::new().merge(handler_router()).with_state(state);
     let addr = SocketAddr::from(([127, 0, 0, 1], 8080));
