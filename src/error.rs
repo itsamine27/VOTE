@@ -19,9 +19,13 @@ pub enum Error {
     RedisPool(#[from] bb8::RunError<redis::RedisError>),
     #[error("json error: {0}")]
     Json(#[from] serde_json::Error),
+    #[error("ParseIntError: {0}")]
+    ParseInt(#[from] std::num::ParseIntError),
+    
 }
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
+        eprintln!("CRITICAL BACKEND ERROR: {:?}", self);
         match self {
             Error::DataBase(err) => {
                 (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response()
@@ -34,7 +38,10 @@ impl IntoResponse for Error {
             Error::RedisPool(err) => {
                 (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response()
             }
-            Error::Json(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),
+            Error::Json(err) => {
+                (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response()
+            }
+            Error::ParseInt(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),
         }
     }
 }

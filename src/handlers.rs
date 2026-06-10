@@ -7,15 +7,12 @@ use axum::{Router, routing::post};
 use axum::{response::IntoResponse, routing::delete};
 use redis::AsyncCommands;
 
+
 pub fn handler_router() -> Router<AppState> {
     Router::new()
         .route("/add_candidate", post(new_candidate))
         .route("/del_candidate", delete(del_candidate))
         .route("/add_vote", post(add_vote))
-        .route("/kill", delete(kill))
-}
-async fn kill(){
-    std::process::exit(0)
 }
 async fn new_candidate(
     State(pool): State<AppState>,
@@ -38,31 +35,42 @@ async fn add_vote(
     State(pool): State<AppState>,
     Json(candidate): Json<String>,
 ) -> Result<impl IntoResponse> {
-    let mut conn = pool.redis_pool.get().await?;
-    let exists: bool = conn.exists(&candidate).await?;
     
+    // 1. Grab ONE connection for the entire duration of this request
+    let mut conn = pool.redis_pool.get().await?;
+
+    // 2. Reborrow the connection (&mut *conn) so it isn't consumed or moved!
+    let exists: bool = (&mut *conn).exists(&candidate).await?;
+
     if !exists {
         let val = search_candidate(&pool.pg_pool, &candidate).await?;
-        let _: () = conn.set(&candidate, val).await?;
-    }
+        
+        // Re-use the exact same connection token
+        let _: () = (&mut *conn).set(&candidate, val).await?;
+    } 
+
+    // Background persistent Postgres write (Postgres handles its own tokens)
     let can = candidate.clone();
+    let pool_clone = pool.pg_pool.clone();
     tokio::spawn(async move {
-        if let Err(e) = new_vote(&pool.pg_pool, &can).await {
+        if let Err(e) = new_vote(&pool_clone, &can).await {
             eprintln!("Background DB update failed for {}: {:?}", &can, e);
         }
     });
+
+    // 3. Run the atomic increment pipeline on the SAME connection
     let (new_val, _): (i64, ()) = redis::pipe()
         .incr(&candidate, 1)
         .expire(&candidate, 5 * 60)
-        .query_async(&mut *conn)
+        .query_async(&mut *conn) 
         .await?;
-    let _:() = conn.zadd(&pool.the_winner, &candidate, new_val).await?;
-    let items: Vec<(String, isize)> = conn.zrevrange_withscores(&pool.the_winner, 0, 4).await?;
-    
-    let json = serde_json::to_string_pretty(&items)?;    
-    
-    
+        
+    let _: () = (&mut *conn).zadd(&pool.the_winner, &candidate, new_val).await?;
+    let items: Vec<(String, isize)> = (&mut *conn).zrevrange_withscores(&pool.the_winner, 0, 4).await?;
+
+    let json = serde_json::to_string_pretty(&items)?;
     Ok(json)
+    // Connection is automatically dropped and safely returned to the pool right here!
 }
 
 #[cfg(test)]
@@ -139,5 +147,4 @@ mod tests {
         }
         assert_eq!(response.status(), StatusCode::OK);
     }
-    
 }

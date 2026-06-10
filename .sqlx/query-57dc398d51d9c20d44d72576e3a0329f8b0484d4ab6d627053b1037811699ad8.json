@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE Ballot SET num_of_votes = num_of_votes + 1 WHERE candidate = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "57dc398d51d9c20d44d72576e3a0329f8b0484d4ab6d627053b1037811699ad8"
+}

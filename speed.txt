@@ -139,3 +139,54 @@ Details (average, fastest, slowest):
 
 Status code distribution:
   [200] 1000 responses
+
+
+
+
+
+
+
+   docker run --rm -it --network=vote_default ghcr.io/hatoo/oha:latest --ipv4 -n 1000 -c 50 -m POST -T "application/json" -d '"""amine"""' --disable-keepalive "http://vote-nginx-lb-1/add_vote"
+Summary:
+  Success rate: 100.00%
+  Total:        316.0292 ms
+  Slowest:      159.1824 ms
+  Fastest:      3.0719 ms
+  Average:      15.4667 ms
+  Requests/sec: 3164.2642
+
+  Total data:   31.02 KiB
+  Size/request: 31 B
+  Size/sec:     98.14 KiB
+
+Response time histogram:
+    3.072 ms [1]   |
+   18.683 ms [824] |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+   34.294 ms [60]  |■■
+   49.905 ms [61]  |■■
+   65.516 ms [33]  |■
+   81.127 ms [2]   |
+   96.738 ms [1]   |
+  112.349 ms [9]   |
+  127.960 ms [5]   |
+  143.571 ms [2]   |
+  159.182 ms [2]   |
+
+Response time distribution:
+  10.00% in 6.0929 ms
+  25.00% in 7.6711 ms
+  50.00% in 9.4122 ms
+  75.00% in 13.0737 ms
+  90.00% in 37.0001 ms
+  95.00% in 52.5225 ms
+  99.00% in 104.6774 ms
+  99.90% in 159.1824 ms
+  99.99% in 159.1824 ms
+
+
+Details (average, fastest, slowest):
+  DNS+dialup:   0.6447 ms, 0.0408 ms, 6.3068 ms
+  DNS-lookup:   0.0203 ms, 0.0018 ms, 0.4716 ms
+
+Status code distribution:
+  [200] 1000 responses

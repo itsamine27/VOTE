@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM Ballot WHERE candidate=($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fa71ea122778b34a0d633ffd1a48ccb482dc96b65867ba7eeb6c35093e894fd1"
+}

@@ -1,0 +1,66 @@
+services:
+  # --- Persistent Data Layer ---
+  postgres:
+    image: postgres:15-alpine
+    container_name: vote-postgres-1
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: securepassword2026
+      POSTGRES_DB: VOTE_DB
+    ports:
+      - "5433:5432"  # Bypasses native Windows Postgres on port 5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:alpine
+    container_name: vote-redis-1
+    command: redis-server --protected-mode no --maxclients 10000 --appendonly no
+    ports:
+      - "6379:6379"
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
+    volumes:
+      - redis_data:/data
+
+  # --- Application Microservices ---
+  axum1:
+    image: vote-axum1
+    build: .
+    container_name: vote-axum1-1
+    environment:
+      - DATABASE_URL=postgres://postgres:securepassword2026@vote-postgres-1:5432/VOTE_DB
+      - REDIS_URL=redis://vote-redis-1:6379  # Added so bb8 knows where to look!
+    depends_on:
+      - postgres
+      - redis
+
+  axum2:
+    image: vote-axum2
+    build: .
+    container_name: vote-axum2-1
+    environment:
+      - DATABASE_URL=postgres://postgres:securepassword2026@vote-postgres-1:5432/VOTE_DB
+      - REDIS_URL=redis://vote-redis-1:6379  # Added!
+    depends_on:
+      - postgres
+      - redis
+
+  # --- Edge Routing Infrastructure ---
+  nginx-lb:
+    image: nginx:alpine
+    container_name: vote-nginx-lb-1
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - axum1
+      - axum2
+
+volumes:
+  postgres_data:
+  redis_data:
