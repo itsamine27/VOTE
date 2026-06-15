@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 axum= "0.8.9"
+axum-extra = { version = "0.12.6", features = ["cookie"] }
 tokio={version ="1.5", features = ["full"]}
 dotenvy = "0.15"
 sqlx = { version = "0.9", features = ["postgres", "runtime-tokio"] }
@@ -15,7 +16,7 @@ thiserror = "2"
 redis = { version = "1", features = ["tokio-comp", "aio"] }
 bb8 = "0.9"
 bb8-redis = "0.26"
-
+futures-util = "0.3"
 [profile.release]
 debug = true
 opt-level = 3      

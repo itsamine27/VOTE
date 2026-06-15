@@ -7,10 +7,11 @@ use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 
-use crate::handlers::handler_router;
+use crate::handlers::{admin_router, handler_router};
 mod error;
 mod handlers;
 pub mod model;
+mod middelware;
 use crate::error::Result;
 type RedisPool = bb8::Pool<bb8_redis::RedisConnectionManager>;
 #[derive(Clone)]
@@ -39,7 +40,10 @@ async fn main() -> Result<()> {
         redis_pool,
         the_winner: format!("the_winners_of_the_vote"),
     };
-    let router: Router = Router::new().merge(handler_router()).with_state(state);
+    let router: Router = Router::new()
+        .merge(handler_router())
+        .merge(admin_router())
+        .with_state(state);
     let port_str = env::var("PORT").unwrap_or_else(|_| "3000".to_string());
     
     let port: u16 = port_str

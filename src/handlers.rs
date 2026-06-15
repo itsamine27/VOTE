@@ -1,5 +1,6 @@
 use crate::AppState;
 use crate::error::Result;
+use crate::middelware::AdminAuthLayer;
 use crate::model::{add_candidate, new_vote, remove_candidate, search_candidate};
 use axum::Json;
 use axum::extract::State;
@@ -10,9 +11,13 @@ use redis::AsyncCommands;
 
 pub fn handler_router() -> Router<AppState> {
     Router::new()
+        .route("/add_vote", post(add_vote))
+}
+pub fn admin_router() -> Router<AppState> {
+    Router::new()
         .route("/add_candidate", post(new_candidate))
         .route("/del_candidate", delete(del_candidate))
-        .route("/add_vote", post(add_vote))
+        .layer(AdminAuthLayer)
 }
 async fn new_candidate(
     State(pool): State<AppState>,
@@ -64,13 +69,11 @@ async fn add_vote(
         .expire(&candidate, 5 * 60)
         .query_async(&mut *conn) 
         .await?;
-        
     let _: () = (&mut *conn).zadd(&pool.the_winner, &candidate, new_val).await?;
     let items: Vec<(String, isize)> = (&mut *conn).zrevrange_withscores(&pool.the_winner, 0, 4).await?;
 
     let json = serde_json::to_string_pretty(&items)?;
     Ok(json)
-    // Connection is automatically dropped and safely returned to the pool right here!
 }
 
 #[cfg(test)]
